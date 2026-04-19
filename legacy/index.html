@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terminal · 股票看板系统</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/app.css">
+  <style>
+    .home { min-height: 100vh; background: var(--bg); padding: 64px 48px; }
+    .home-hero { max-width: 1200px; margin: 0 auto 56px; }
+    .home-hero .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .home-hero .eyebrow .mark {
+      width: 26px; height: 26px; border-radius: 6px;
+      background: var(--accent); color: white;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--font-sans);
+      font-weight: 800; font-size: 13px; letter-spacing: 0;
+    }
+    .home-hero h1 {
+      font-size: 64px; font-weight: 800; letter-spacing: -2px;
+      line-height: 1.05;
+      margin: 0 0 20px 0;
+      max-width: 900px;
+    }
+    .home-hero h1 .accent { color: var(--up); }
+    .home-hero p {
+      font-size: 17px;
+      color: var(--text-2);
+      line-height: 1.55;
+      max-width: 680px;
+      margin: 0;
+    }
+    .home-meta {
+      display: flex; gap: 40px;
+      margin-top: 32px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+      font-size: 13px; color: var(--text-3);
+    }
+    .home-meta .mv {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text);
+      font-size: 18px;
+      display: block;
+      margin-bottom: 2px;
+      letter-spacing: -0.3px;
+    }
+    .home-grid {
+      max-width: 1200px; margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .home-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 26px;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.18s ease;
+      position: relative;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      min-height: 200px;
+    }
+    .home-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-lg);
+    }
+    .home-card .tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 14px;
+    }
+    .home-card .icon {
+      font-size: 28px;
+      margin-bottom: 14px;
+      line-height: 1;
+    }
+    .home-card h3 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      margin: 0 0 8px 0;
+    }
+    .home-card p {
+      font-size: 14px;
+      color: var(--text-2);
+      line-height: 1.55;
+      margin: 0 0 auto 0;
+    }
+    .home-card .arrow {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--accent);
+      margin-top: 20px;
+      opacity: 0.8;
+      transition: transform 0.2s ease;
+    }
+    .home-card:hover .arrow { transform: translateX(4px); opacity: 1; }
+
+    .home-card.featured {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, var(--accent-bg) 0%, transparent 70%);
+      border-color: var(--accent);
+    }
+    .home-card.featured h3 { font-size: 26px; }
+    .home-card.featured .icon { font-size: 36px; }
+
+    .home-footer {
+      max-width: 1200px; margin: 56px auto 0;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      color: var(--text-3);
+      font-size: 12px;
+      font-family: var(--font-mono);
+      letter-spacing: 0.3px;
+    }
+    .home-footer a {
+      color: var(--text-2);
+      text-decoration: none;
+      border-bottom: 1px dashed var(--border-strong);
+      padding-bottom: 1px;
+    }
+    .home-footer a:hover { color: var(--accent); border-color: var(--accent); }
+
+    .theme-toggle {
+      position: fixed; top: 20px; right: 24px;
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      cursor: pointer; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+      z-index: 100;
+    }
+    .theme-toggle:hover { border-color: var(--border-strong); }
+
+    @media (max-width: 720px) {
+      .home { padding: 40px 20px; }
+      .home-hero h1 { font-size: 40px; }
+      .home-meta { flex-wrap: wrap; gap: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" onclick="toggleTheme()" title="切换主题">🌙</button>
+
+  <div class="home">
+    <div class="home-hero">
+      <div class="eyebrow">
+        <span class="mark">T</span>
+        <span>Terminal · Stock Research Dashboard</span>
+      </div>
+      <h1>一站式的 <span class="accent">A 股 / 美股</span><br/>研究型看板系统</h1>
+      <p>覆盖自选合集管理、全市场浏览、个股深度分析、社媒情绪聚合和合集排行榜的完整研究工作流。中式红涨绿跌、Inter + JetBrains Mono、暖中性色调,专为研究分析场景打磨。</p>
+      <div class="home-meta">
+        <div><span class="mv">5</span>核心页面</div>
+        <div><span class="mv">6</span>色合集体系</div>
+        <div><span class="mv">33+</span>真实股票名</div>
+        <div><span class="mv">OKLCH</span>色彩空间</div>
+        <div><span class="mv">Light / Dark</span>双主题</div>
+      </div>
+    </div>
+
+    <div class="home-grid">
+      <a class="home-card featured" href="Terminal - 股票看板.html">
+        <div class="tag">主看板 · Dashboard</div>
+        <div class="icon">📊</div>
+        <h3>股票看板</h3>
+        <p>A股 / 美股 / 中美对比三市场切换。自选合集侧栏(像音乐歌单一样创建命名合集)、大盘指数、股票表格、板块热力图、涨跌排行、北向资金、主力资金、新闻流,点击任一股票右侧抽屉弹出个股速览。</p>
+        <div class="arrow">打开看板 →</div>
+      </a>
+
+      <a class="home-card" href="全市场股票浏览.html">
+        <div class="tag">Market Browser</div>
+        <div class="icon">🔍</div>
+        <h3>全市场股票浏览</h3>
+        <p>5000+ 只股票的全文搜索 + 行业筛选 + 范围筛选。列可自定义显示/隐藏,基础 / 行情 / 基本面 / 全部四个快速预设。点击行滑出股票概况抽屉,支持打开详情 / 加入合集 / 关注。</p>
+        <div class="arrow">浏览全市场 →</div>
+      </a>
+
+      <a class="home-card" href="个股详情 - NVDA.html">
+        <div class="tag">Stock Detail · NVDA</div>
+        <div class="icon">🧠</div>
+        <h3>个股详情页</h3>
+        <p>以英伟达为例 · 情绪仪表盘(看多/看空/中性)、24H 讨论量统计、X / Twitter KOL 流(Cathie Wood、Jim Cramer、Ming-Chi Kuo、但斌)、Reddit 流(WSB、investing、SecurityAnalysis),机构大V动向(Druckenmiller、Tepper、Burry)。</p>
+        <div class="arrow">查看 NVDA 详情 →</div>
+      </a>
+
+      <a class="home-card" href="合集详情 - AI 核心资产.html">
+        <div class="tag">Collection Detail</div>
+        <div class="icon">🤖</div>
+        <h3>合集详情页</h3>
+        <p>Spotify 歌单式的合集详情 · 大封面 + 渐变主题色、5 宫格业绩卡(合集收益 / 今日平均 / 总市值 / PE / Sharpe)、合集走势 vs 基准、AI 智能洞察 + 风险提示 + 催化,Playlist 风成分股表格,行业分布,相似合集推荐。</p>
+        <div class="arrow">查看 AI 核心资产 →</div>
+      </a>
+
+      <a class="home-card" href="热门合集排行榜.html">
+        <div class="tag">Trending</div>
+        <div class="icon">🔥</div>
+        <h3>热门合集排行榜</h3>
+        <p>Top 3 featured 卡片 + 完整榜单 + 主题浏览 · 综合热度 / 年初至今 / 近 7 日 / 订阅数 / 最新发布排序。12 个精选主题合集,含 AI 芯片、新能源车、AGI 信仰、高股息防御、量化 Alpha、Robotaxi 未来等。</p>
+        <div class="arrow">浏览排行榜 →</div>
+      </a>
+
+      <a class="home-card" href="设计系统 Tokens.html">
+        <div class="tag">Design System</div>
+        <div class="icon">🎨</div>
+        <h3>设计系统 Tokens</h3>
+        <p>完整的设计 token 文档 · 暖中性 8 阶背景、中式红涨绿跌、6 色 OKLCH 合集体系、Inter + JetBrains Mono 字号阶梯、4px 栅格、3 档圆角、3 档阴影、组件样例、6 条设计原则。</p>
+        <div class="arrow">查看设计系统 →</div>
+      </a>
+    </div>
+
+    <div class="home-footer">
+      <span>🎯 研究型看板 · 中式红涨绿跌 · OKLCH 色彩系统</span>
+      <span>数据延迟 &lt;1s · <a href="Terminal - 股票看板.html">立即进入 →</a></span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const saved = localStorage.getItem('theme');
+      if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      const btn = document.querySelector('.theme-toggle');
+      if (btn) btn.textContent = saved === 'dark' ? '☀️' : '🌙';
+    })();
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+    }
+  </script>
+</body>
+</html>

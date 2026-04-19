@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>热门合集排行榜 · Terminal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/app.css">
+  <link rel="stylesheet" href="styles/trending.css">
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <script src="data/stocks.js"></script>
+  <script src="data/trending.js"></script>
+  <script type="text/babel" src="components/primitives.jsx"></script>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    const fmtNum = (n) => n >= 10000 ? (n/10000).toFixed(1)+'万' : n >= 1000 ? (n/1000).toFixed(1)+'k' : n.toString();
+    const sortOptions = [
+      { id: 'heat', label: '🔥 综合热度' },
+      { id: 'ytd', label: '📈 年初至今' },
+      { id: 'change7d', label: '⚡ 近 7 日' },
+      { id: 'subscribers', label: '👥 订阅数' },
+      { id: 'new', label: '✨ 最新发布' },
+    ];
+
+    function TrendingTopbar() {
+      return (
+        <div className="topbar">
+          <div className="logo">
+            <div className="logo-mark">T</div>
+            <span>Terminal</span>
+          </div>
+          <a href="Terminal - 股票看板.html" className="market-tab" style={{textDecoration:'none', padding:'6px 14px'}}>看板</a>
+          <a href="合集详情 - AI 核心资产.html" className="market-tab" style={{textDecoration:'none', padding:'6px 14px'}}>我的合集</a>
+          <span className="market-tab active">🔥 热门排行</span>
+          <div className="search" style={{maxWidth: 360}}>
+            <Icon name="search" size={15} style={{ color: 'var(--text-3)' }}/>
+            <input placeholder="搜索合集、作者、主题..."/>
+          </div>
+          <div className="top-status" style={{marginLeft:'auto'}}>
+            <div className="flex items-center gap-2">
+              <div className="status-dot"/>
+              <span>2.48 万个合集</span>
+            </div>
+          </div>
+          <button className="icon-btn"><Icon name="bell" size={16}/></button>
+          <button className="icon-btn"><Icon name="settings" size={16}/></button>
+        </div>
+      );
+    }
+
+    function TrendingApp() {
+      const [dark, setDark] = useState(() => localStorage.getItem('theme') === 'dark');
+      const [cat, setCat] = useState('all');
+      const [sort, setSort] = useState('heat');
+      const [period, setPeriod] = useState('7d');
+      const [followed, setFollowed] = useState(new Set(['t1']));
+
+      useEffect(() => {
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      }, [dark]);
+
+      const sorted = useMemo(() => {
+        const list = [...window.TRENDING_COLLECTIONS];
+        const key = sort === 'new' ? 'heat' : sort;
+        return list.sort((a,b) => (b[key] || 0) - (a[key] || 0));
+      }, [sort]);
+
+      const top3 = sorted.slice(0, 3);
+      const rest = sorted.slice(3);
+
+      const toggleFollow = (id, e) => {
+        e.stopPropagation();
+        setFollowed(prev => {
+          const next = new Set(prev);
+          if (next.has(id)) next.delete(id); else next.add(id);
+          return next;
+        });
+      };
+
+      const themes = [
+        { name: '全球 AI 竞赛', emoji: '🤖', cnt: 128, color: 'oklch(0.55 0.20 290)' },
+        { name: '算力基建浪潮', emoji: '⚡', cnt: 85, color: 'oklch(0.58 0.18 180)' },
+        { name: '自动驾驶元年', emoji: '🚙', cnt: 62, color: 'oklch(0.62 0.15 60)' },
+        { name: '机器人时代', emoji: '🦾', cnt: 48, color: 'oklch(0.55 0.20 340)' },
+        { name: '核聚变突破', emoji: '☢️', cnt: 28, color: 'oklch(0.60 0.15 150)' },
+        { name: '航天商业化', emoji: '🛰️', cnt: 35, color: 'oklch(0.55 0.15 245)' },
+      ];
+
+      return (
+        <div className="trending-page">
+          <TrendingTopbar/>
+
+          <div className="trend-hero">
+            <h1>🔥 热门合集排行榜</h1>
+            <p className="sub">发现社区里表现最好、讨论最热的股票合集。跟随顶级创作者,让你的投资决策站在巨人的肩膀上。</p>
+            <div className="meta">
+              <span><strong>24,850</strong> 个公开合集</span>
+              <span><strong>4.2M</strong> 总订阅数</span>
+              <span><strong>1,284</strong> 位认证创作者</span>
+              <span><strong>{new Date().toLocaleDateString('zh-CN')}</strong> 数据更新</span>
+            </div>
+          </div>
+
+          <div className="cat-bar">
+            {window.TRENDING_CATEGORIES.map(c => (
+              <div key={c.id} className={`cat-chip ${cat === c.id ? 'active' : ''}`} onClick={() => setCat(c.id)}>
+                {c.name}<span className="c">{c.count}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="sort-bar">
+            <div className="sort-tabs">
+              {sortOptions.map(o => (
+                <button key={o.id} className={`sort-tab ${sort === o.id ? 'active' : ''}`} onClick={() => setSort(o.id)}>
+                  {o.label}
+                </button>
+              ))}
+            </div>
+            <div className="tab-strip">
+              {['24h','7d','30d','90d','ytd'].map(p => (
+                <button key={p} className={period === p ? 'active' : ''} onClick={() => setPeriod(p)}>
+                  {{ '24h':'24H','7d':'7日','30d':'30日','90d':'90日','ytd':'年初至今' }[p]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Featured Top 3 */}
+          <div className="featured-grid">
+            {top3.map((c, i) => (
+              <div key={c.id} className="featured-card"
+                style={{ background: `linear-gradient(135deg, var(--col-${c.color}) 0%, color-mix(in oklch, var(--col-${c.color}) 60%, black) 100%)` }}
+                onClick={() => location.href = `合集详情 - AI 核心资产.html#${c.id}`}>
+                <div className="featured-rank">#{i+1}</div>
+                <div>
+                  <div className="featured-badge">
+                    {i === 0 ? '🏆 本周冠军' : i === 1 ? '🥈 亚军' : '🥉 季军'}
+                  </div>
+                  <div className="featured-emoji">{c.emoji}</div>
+                  <div className="featured-name">{c.name}</div>
+                  <div className="featured-desc">{c.desc}</div>
+                </div>
+                <div className="featured-stats">
+                  <div>
+                    <div>YTD 收益</div>
+                    <div className="v">+{c.ytd.toFixed(1)}%</div>
+                  </div>
+                  <div>
+                    <div>订阅</div>
+                    <div className="v">{fmtNum(c.subscribers)}</div>
+                  </div>
+                  <div>
+                    <div>作者</div>
+                    <div className="v">{c.ownerName}</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Leaderboard 4-12 */}
+          <div className="leaderboard-section">
+            <div style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.4px', marginBottom: 14 }}>
+              完整排行 <span className="text-3 text-sm" style={{fontWeight:400}}>· 共 {sorted.length} 个</span>
+            </div>
+            <div className="leaderboard">
+              <div className="lb-head">
+                <div>排名</div>
+                <div>合集</div>
+                <div>作者</div>
+                <div style={{textAlign:'right'}}>近 7 日</div>
+                <div style={{textAlign:'right'}}>年初至今</div>
+                <div style={{textAlign:'right'}}>订阅数</div>
+                <div style={{textAlign:'right'}}>热度</div>
+                <div style={{textAlign:'right'}}>操作</div>
+              </div>
+              {rest.map((c, i) => {
+                const rank = i + 4;
+                const up7 = c.change7d >= 0;
+                const upYtd = c.ytd >= 0;
+                const prevRank = rank + (c.trend === 'up' ? 2 : -2);
+                const rankDelta = prevRank - rank;
+                return (
+                  <div key={c.id} className="lb-row" onClick={() => location.href = `合集详情 - AI 核心资产.html#${c.id}`}>
+                    <div className="lb-rank">
+                      <span>{String(rank).padStart(2,'0')}</span>
+                      {rankDelta !== 0 && (
+                        <span className={`lb-rank-delta ${rankDelta > 0 ? 'up-bg' : 'down-bg'}`}>
+                          {rankDelta > 0 ? '↑' : '↓'}{Math.abs(rankDelta)}
+                        </span>
+                      )}
+                    </div>
+                    <div className="lb-col-name">
+                      <div className="lb-emoji" style={{ background: `var(--col-${c.color})` }}>{c.emoji}</div>
+                      <div className="lb-name-info">
+                        <div className="lb-name">
+                          {c.name}
+                          <div className="lb-name-tags">
+                            {c.hot && <span className="lb-hot-tag">🔥 HOT</span>}
+                          </div>
+                        </div>
+                        <div className="lb-desc">{c.count} 只 · {c.desc}</div>
+                      </div>
+                    </div>
+                    <div className="lb-owner">
+                      <div className="lb-owner-av">{c.ownerName.charAt(0)}</div>
+                      <div className="lb-owner-info">
+                        <div className="lb-owner-name">
+                          {c.ownerName}
+                          {c.verified && <span className="verify-badge">✓</span>}
+                        </div>
+                        <div className="lb-owner-followers">{fmtNum(c.followers)} 粉</div>
+                      </div>
+                    </div>
+                    <div className={`lb-metric ${up7 ? 'up' : 'down'}`}>
+                      {fmtPct(c.change7d)}
+                      <span className="sub">vs 上周</span>
+                    </div>
+                    <div className={`lb-metric ${upYtd ? 'up' : 'down'}`}>
+                      {fmtPct(c.ytd)}
+                      <span className="sub">YTD</span>
+                    </div>
+                    <div className="lb-metric">
+                      {fmtNum(c.subscribers)}
+                      <span className={`sub ${c.subChange >= 0 ? 'up' : 'down'}`}>
+                        {c.subChange >= 0 ? '+' : ''}{fmtNum(Math.abs(c.subChange))} 近7日
+                      </span>
+                    </div>
+                    <div className="lb-heat">
+                      <div className="lb-heat-bar">
+                        <div className="lb-heat-fill" style={{ width: `${c.heat}%` }}/>
+                      </div>
+                      <span className="lb-heat-val">{c.heat}</span>
+                    </div>
+                    <div style={{textAlign:'right'}}>
+                      <button className={`lb-follow-btn ${followed.has(c.id) ? 'followed' : ''}`}
+                        onClick={(e) => toggleFollow(c.id, e)}>
+                        {followed.has(c.id) ? '已订阅' : '+ 订阅'}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Theme tiles */}
+          <div style={{ padding: '8px 40px 12px', fontSize: 20, fontWeight: 700, letterSpacing: '-0.4px' }}>
+            热门主题
+            <span className="text-3 text-sm" style={{fontWeight:400, marginLeft: 8}}>· 按主题浏览合集</span>
+          </div>
+          <div className="themes-row">
+            {themes.map(t => (
+              <div key={t.name} className="theme-card" style={{ background: t.color }}>
+                <div>
+                  <div className="big">{t.name}</div>
+                  <div className="small">{t.cnt} 个合集</div>
+                </div>
+                <div className="em">{t.emoji}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<TrendingApp/>);
+  </script>
+</body>
+</html>

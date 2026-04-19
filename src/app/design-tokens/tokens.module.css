@@ -1,0 +1,242 @@
+.page {
+  min-height: 100vh;
+  background: var(--bg);
+}
+.hero {
+  padding: 60px 48px 40px;
+  border-bottom: 1px solid var(--border);
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.hero h1 {
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: -1.4px;
+  margin: 0 0 12px 0;
+  max-width: 840px;
+}
+.hero p {
+  font-size: 15px;
+  color: var(--text-2);
+  max-width: 720px;
+  margin: 0;
+  line-height: 1.6;
+}
+.meta {
+  display: flex;
+  gap: 32px;
+  margin-top: 28px;
+  font-size: 13px;
+  color: var(--text-3);
+  flex-wrap: wrap;
+}
+.mv {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--text);
+  font-size: 16px;
+  display: block;
+  margin-top: 2px;
+}
+
+.section {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 56px 48px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.section:last-child {
+  border-bottom: none;
+}
+.sectionTitle {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  margin-bottom: 28px;
+}
+.num {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding-top: 8px;
+}
+.sectionTitle h2 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  margin: 0 0 4px 0;
+}
+.sectionTitle p {
+  font-size: 14px;
+  color: var(--text-2);
+  margin: 0;
+}
+
+.swatchGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+.swatch {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+.swatchChip {
+  width: 100%;
+  height: 64px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+}
+.swatchName {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.swatchToken {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.colorGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+.colorCard {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+.colorChip {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.colorName {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.colorTokens {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.typeList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.typeRow {
+  display: grid;
+  grid-template-columns: 64px 80px 1fr;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 16px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.typeSize {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent);
+}
+.typeLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.radiusGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+.radiusCard {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  padding: 28px 20px;
+  text-align: center;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+.radiusValue {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.radiusLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.principles {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 14px;
+  counter-reset: principle;
+}
+.principles li {
+  counter-increment: principle;
+  padding: 20px 22px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.55;
+  position: relative;
+  padding-left: 56px;
+}
+.principles li::before {
+  content: counter(principle, decimal-leading-zero);
+  position: absolute;
+  left: 22px;
+  top: 20px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.5px;
+}
+.principles strong {
+  display: block;
+  color: var(--text);
+  font-size: 14px;
+  margin-bottom: 4px;
+}
