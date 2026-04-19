@@ -1,5 +1,20 @@
+import type { Metadata } from 'next';
 import { MiniTopbar } from '@/components/topbar';
+import { SITE_URL } from '@/lib/seo';
 import styles from './tokens.module.css';
+
+export const metadata: Metadata = {
+  title: '设计系统 Tokens · OKLCH / Inter / 红涨绿跌',
+  description:
+    'Terminal 设计系统参考:暖中性 8 阶背景、中式红涨绿跌、6 色 OKLCH 合集体系、Inter + JetBrains Mono 字号阶梯、4px 栅格、3 档圆角、3 档阴影,以及 6 条设计原则。',
+  alternates: { canonical: `${SITE_URL}/design-tokens` },
+  openGraph: {
+    title: '设计系统 Tokens',
+    description:
+      'OKLCH 色彩、Inter + JetBrains Mono、4px 栅格、中式红涨绿跌的完整参考。',
+    url: `${SITE_URL}/design-tokens`,
+  },
+};
 
 const bgSteps = [
   { name: '--bg', label: 'Background' },

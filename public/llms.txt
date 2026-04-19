@@ -1,0 +1,74 @@
+# Terminal · 股票看板 (Stock Research Dashboard)
+
+> Terminal is a research-grade stock dashboard covering A-shares (Shanghai / Shenzhen) and US equities
+> (NYSE / NASDAQ). It provides watchlist collections, full-market browser, per-stock detail with
+> social sentiment aggregation (X / Reddit / Xueqiu / StockTwits), and trending collection rankings.
+
+## About
+
+- **Name**: Terminal · 股票看板
+- **Type**: Web application (Next.js 16 + Supabase Postgres + React 19)
+- **Color convention**: 中式红涨绿跌 — red indicates price UP, green indicates price DOWN. This
+  is the Chinese-market convention, opposite to US/Europe markets.
+- **Languages**: Simplified Chinese (primary), English (mixed for US tickers and technical terms).
+- **Data**: Reasonable simulated figures against real tickers (贵州茅台, 宁德时代, AAPL, NVDA, etc.).
+  Not a live quote feed.
+
+## Primary routes
+
+- `/` — Landing page with aggregated navigation, top gainers/losers, trending collections, FAQ.
+- `/dashboard` — Main dashboard with market switcher (A / US / cross), collections sidebar,
+  index row, stock table, sector heatmap, rankings, northbound/main capital flow, news feed,
+  and a slide-in per-stock drawer.
+- `/market` — Full-market browser with search, filter chips (quick filters + sector), customizable
+  columns, sortable table, and slide-in stock detail panel.
+- `/stock/[code]` — Per-stock detail: sentiment gauge, X/Reddit feed with KOL attribution,
+  trending topics, 13F-based institutional position changes, related news, related stocks.
+- `/collection/[id]` — Collection detail (Spotify-playlist style): performance cards,
+  composition vs benchmark chart, AI insights, holdings table, industry allocation, similar
+  collections.
+- `/trending` — Leaderboard of trending collections with Top 3 featured cards and a sortable
+  full leaderboard (heat / YTD / 7d / subscribers / new).
+- `/design-tokens` — Interactive reference for the OKLCH color system, type scale, spacing,
+  radii, and shadows.
+
+## Key concepts
+
+- **Collection** (合集): a user-created or built-in themed group of stocks, analogous to a music
+  playlist. Example built-in collections: "AI 核心资产" (AI core assets), "新能源车链" (EV supply
+  chain), "半导体设备" (semiconductor equipment), "消费白马" (consumer blue-chips),
+  "中概互联" (China ADR), "高股息组合" (high-dividend).
+- **Trending collection**: community-curated collections ranked by composite heat score, 7-day
+  return, year-to-date return, subscriber count, or recency.
+- **Sentiment score**: a 0-10 score derived from aggregated X/Reddit/Xueqiu/StockTwits sentiment
+  for a single ticker, summarizing bullish vs bearish vs neutral mentions over the past 24h.
+- **KOL 动向**: position changes and public takes from well-known investors tracked through 13F
+  filings and social posts (e.g., Stanley Druckenmiller, David Tepper, Michael Burry, Cathie Wood).
+- **Northbound capital** (北向资金): net flow from Hong Kong-listed foreign investors into A-shares
+  via Stock Connect; a widely-watched positioning signal.
+- **Main capital** (主力资金): net flow of large-block orders; interpreted as "smart money" activity.
+
+## Stack
+
+- Framework: Next.js 16 (App Router, React Server Components, Turbopack)
+- Backend: Supabase Postgres with row-level security; anon role reads public reference data.
+- Auth: Supabase Auth via `@supabase/ssr` cookie-bound sessions (refreshed on each request by the
+  Next 16 `proxy.ts` middleware equivalent).
+- Styling: Tailwind CSS 4 + custom CSS with OKLCH color tokens; Inter + JetBrains Mono via
+  `next/font`.
+- Hosting: Vercel.
+
+## Design system
+
+- Color convention: 中式红涨绿跌 (red up, green down).
+- Semantic colors in OKLCH:
+  - `--up: oklch(0.60 0.20 28)` (red, for price increases)
+  - `--down: oklch(0.56 0.14 155)` (green, for price decreases)
+  - `--accent: oklch(0.55 0.15 250)` (blue, for links/actions)
+- 6 collection hues: violet / teal / amber / rose / blue / yellow.
+- Dual theme: `[data-theme="dark"]` switched via a Light/Dark toggle with `localStorage` persistence.
+
+## License
+
+The code is an implementation handoff of a Claude Design prototype; the design prototype files are
+preserved under `legacy/` in the repository for reference.
